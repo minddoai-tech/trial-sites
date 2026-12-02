@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Steelpoint: First to Five</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="game-shell">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">TRAINING SIMULATION</p>
+        <h1>Steelpoint</h1>
+      </div>
+      <div class="scoreboard" aria-label="Round score">
+        <span>You <b id="playerScore">0</b></span>
+        <span class="score-divider">:</span>
+        <span>Bot <b id="botScore">0</b></span>
+      </div>
+      <button class="fullscreen-button" id="fullscreenButton" type="button">⛶ Fullscreen</button>
+    </header>
+
+    <section class="game-card">
+      <canvas id="gameCanvas" width="1100" height="650" aria-label="Playable first-person arena"></canvas>
+      <div class="hud hud-top">
+        <div class="status-pill"><span class="status-dot"></span><span id="statusText">LIVE</span></div>
+        <div class="ammo"><span id="ammoText">READY</span><small>ASSAULT RIFLE</small></div>
+      </div>
+      <div class="crosshair" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b></div>
+      <div class="hud hud-bottom">
+        <div class="health-block"><span>ARMOR</span><strong id="healthText">15 / 15</strong><div class="health-bar"><i id="healthBar"></i></div></div>
+        <div class="hint" id="hintText">Click the arena to capture your mouse, then fire with click or Space.</div>
+      </div>
+      <div class="overlay hidden" id="roundOverlay">
+        <p class="eyebrow" id="overlayKicker">ROUND COMPLETE</p>
+        <h2 id="overlayTitle">You win the round</h2>
+        <p id="overlayCopy">Resetting both players at their spawn points.</p>
+        <button id="continueButton">Continue</button>
+      </div>
+      <div class="overlay" id="startOverlay">
+        <p class="eyebrow">FIRST-PERSON TRAINING SIM</p>
+        <h2>First to five rounds</h2>
+        <p>Find the red bot, line up the crosshair, and land 15 shots before it does.</p>
+        <button id="startButton">Enter arena</button>
+      </div>
+    </section>
+
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>
