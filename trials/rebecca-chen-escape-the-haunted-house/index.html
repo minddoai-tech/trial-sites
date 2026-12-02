@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ten Doors Down</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #120d0d;
+      --panel: rgba(31, 20, 22, .94);
+      --line: rgba(210, 165, 129, .18);
+      --text: #f1e6d7;
+      --muted: #aa8f82;
+      --cyan: #8fb6a1;
+      --gold: #d39a57;
+      --danger: #d65d55;
+      --purple: #9c6873;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at 50% -20%, #4b2526 0, var(--bg) 52%);
+      color: var(--text);
+      font: 15px/1.45 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      overflow-x: hidden;
+    }
+
+    .shell { width: min(1200px, calc(100% - 32px)); margin: 0 auto; padding: 28px 0 38px; }
+    header { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; margin-bottom: 18px; }
+    .eyebrow { color: var(--cyan); font-size: 11px; font-weight: 800; letter-spacing: .19em; text-transform: uppercase; }
+    h1 { margin: 2px 0 0; font-size: clamp(28px, 5vw, 48px); letter-spacing: -.06em; line-height: 1; }
+    .tagline { margin: 7px 0 0; color: var(--muted); }
+    .status { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+    .stat { min-width: 116px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; background: rgba(18, 22, 34, .68); }
+    .stat span { display: block; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .1em; }
+    .stat strong { display: block; margin-top: 2px; font-size: 21px; }
+    .timer strong { color: var(--gold); }
+    .timer.low strong { color: var(--danger); animation: pulse 1s infinite; }
+    @keyframes pulse { 50% { opacity: .4; } }
+
+    .progress { height: 5px; margin-bottom: 18px; border-radius: 9px; background: #171b2a; overflow: hidden; }
+    .progress i { display: block; height: 100%; width: 10%; border-radius: inherit; background: linear-gradient(90deg, var(--cyan), var(--purple)); transition: width .4s ease; }
+    main { display: grid; grid-template-columns: minmax(0, 1fr) 284px; gap: 18px; align-items: start; }
+    .game-card, .side-card { border: 1px solid var(--line); border-radius: 18px; background: var(--panel); box-shadow: 0 20px 80px rgba(0,0,0,.24); }
+    .game-card { padding: 15px; }
+    #game { position: relative; width: 100%; aspect-ratio: 1.7; min-height: 360px; border-radius: 12px; overflow: hidden; background: #0a0c14; }
+    canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; image-rendering: crisp-edges; }
+    #game::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(255,255,255,.025) 0 1px, transparent 1px 4px), radial-gradient(ellipse at center, transparent 42%, rgba(0,0,0,.55) 100%); mix-blend-mode: screen; }
+    .room-label { position: absolute; left: 17px; top: 14px; pointer-events: none; text-shadow: 0 2px 8px #000; }
+    .room-label b { display: block; font-size: 18px; }
+    .room-label small { color: #a9b2cc; }
+    .hint-box { position: absolute; left: 50%; top: 50%; width: min(430px, calc(100% - 40px)); transform: translate(-50%, -50%); padding: 20px; border: 1px solid rgba(105,216,221,.45); border-radius: 13px; background: rgba(10, 14, 24, .96); box-shadow: 0 10px 50px #000; text-align: center; z-index: 4; }
+    .hint-box strong { color: var(--cyan); }
+    .hidden { display: none !important; }
+    .toast { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); min-width: 210px; padding: 9px 14px; border: 1px solid rgba(244,201,105,.38); border-radius: 99px; background: rgba(20, 22, 30, .92); color: var(--gold); text-align: center; opacity: 0; pointer-events: none; transition: opacity .2s; }
+    .toast.show { opacity: 1; }
+    .side-card { padding: 19px; }
+    .side-card h2 { margin: 0 0 12px; font-size: 15px; }
+    .side-card p { margin: 0 0 13px; color: var(--muted); }
+    .controls { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; max-width: 150px; margin: 14px auto 20px; }
+    kbd { display: inline-grid; place-items: center; min-height: 33px; border: 1px solid #3a425b; border-bottom-width: 3px; border-radius: 7px; background: #1a2030; color: #e9edff; font-weight: 800; }
+    kbd:first-child { grid-column: 2; }
+    .legend { display: grid; gap: 10px; border-top: 1px solid var(--line); padding-top: 15px; }
+    .legend div { display: flex; justify-content: space-between; gap: 10px; color: var(--muted); }
+    .legend b { color: var(--text); font-weight: 600; }
+    button { width: 100%; margin-top: 18px; border: 0; border-radius: 9px; padding: 12px 14px; background: var(--cyan); color: #071014; font: inherit; font-weight: 800; cursor: pointer; }
+    button:hover { filter: brightness(1.1); }
+    .overlay { position: absolute; inset: 0; display: grid; place-items: center; padding: 22px; background: rgba(5,7,12,.86); z-index: 5; }
+    .modal { width: min(460px, 100%); padding: 28px; border: 1px solid var(--line); border-radius: 17px; background: #121725; text-align: center; box-shadow: 0 20px 80px #000; }
+    .modal h2 { margin: 0 0 8px; font-size: 30px; }
+    .modal p { color: var(--muted); }
+    .results { display: flex; justify-content: center; gap: 30px; margin: 20px 0; }
+    .results strong { display: block; font-size: 25px; color: var(--gold); }
+    .results span { color: var(--muted); font-size: 11px; text-transform: uppercase; }
+    @media (max-width: 780px) { header { align-items: flex-start; flex-direction: column; } .status { justify-content: flex-start; } main { grid-template-columns: 1fr; } #game { min-height: 300px; } }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div><div class="eyebrow">A timed escape-room gauntlet</div><h1>Ten Doors Down</h1><p class="tagline">Ten rooms. One way out. Fifteen minutes.</p></div>
+      <div class="status"><div class="stat timer" id="timerBox"><span>Time left</span><strong id="timer">15:00</strong></div><div class="stat"><span>Score</span><strong id="score">0000</strong></div><div class="stat"><span>Escaped</span><strong id="escaped">0 / 10</strong></div></div>
+    </header>
+    <div class="progress"><i id="progress"></i></div>
+    <main>
+      <section class="game-card">
+        <div id="game">
+          <canvas id="canvas" aria-label="Escape room game area"></canvas>
+          <div class="room-label"><b id="roomName">Room 01</b><small id="roomDifficulty">The Quiet Foyer · Easy</small></div>
+          <div id="hintBox" class="hint-box hidden"><strong>HINT</strong><div id="hintText"></div></div>
+          <div id="toast" class="toast"></div>
+          <div id="overlay" class="overlay"><div class="modal"><div class="eyebrow">Can you beat the clock?</div><h2 id="overlayTitle">The doors are waiting.</h2><p id="overlayText">Search paintings, cabinets, and old furniture. Press Space to inspect nearby objects, piece together the clues, and find the hidden key yourself. Press H for one hint per room.</p><button id="startBtn">Start the game</button></div></div>
+        </div>
+      </section>
+      <aside class="side-card">
+        <h2>How to escape</h2><p>Inspect <b style="color:#d39a57">paintings and storage areas</b> for clues. The key is never displayed: use what you learn to search the room. Then reach the <b style="color:#8fb6a1">exit door</b>.</p>
+        <div class="controls"><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd></div>
+        <p style="text-align:center">Move with arrow keys</p>
+        <div class="legend"><div><span>Inspect</span><b>Space · nearby object</b></div><div><span>Clues</span><b id="clueStatus">0 / 3 inspected</b></div><div><span>Collect</span><b>✦ coins for points</b></div><div><span>Hint</span><b>H · one per room</b></div></div>
+        <button id="hintBtn">Use hint (H)</button>
+        <button id="restartBtn" style="background:#252c40;color:#e9edff">Restart run</button>
+      </aside>
+    </main>
+  </div>
+  <script>
+    (() => {
+      const canvas = document.getElementById('canvas'), ctx = canvas.getContext('2d');
+      const ui = { timer: document.getElementById('timer'), timerBox: document.getElementById('timerBox'), score: document.getElementById('score'), escaped: document.getElementById('escaped'), progress: document.getElementById('progress'), roomName: document.getElementById('roomName'), roomDifficulty: document.getElementById('roomDifficulty'), clueStatus: document.getElementById('clueStatus'), overlay: document.getElementById('overlay'), overlayTitle: document.getElementById('overlayTitle'), overlayText: document.getElementById('overlayText'), start: document.getElementById('startBtn'), hintBox: document.getElementById('hintBox'), hintText: document.getElementById('hintText'), toast: document.getElementById('toast') };
+      const W = 960, H = 540, TOTAL = 15 * 60, FOV = Math.PI / 3, MAP_W = 19, MAP_H = 13;
+      let state, keys = {}, lastFrame = 0, toastTimeout, inspectPulse = false;
+      const names = ['The Quiet Foyer','The Rusted Gallery','The Flooded Archive','The Clockwork Cellar','The Candle Maze','The Observatory','The Sunken Study','The Red Hall','The Mirror Vault','The Last Door'];
+      const hints = ['The brass key waits somewhere ahead. Follow the warmer glow.', 'The upper passage hides what you need.', 'The exit is beyond the flooded-looking blue wall.', 'Turn into the narrowest corridor.', 'The key and exit are on opposite sides.', 'Listen for the clock: the answer is near the back.', 'Check the dim edge of the room.', 'The key is tucked behind a barrier.', 'Keep moving; the exit is close to the key.', 'The final door is waiting at the far end.'];
+      const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
+      function rng(seed) { const x = Math.sin(seed * 999 + 17) * 43758.5453; return x - Math.floor(x); }
+      function newRoom(index) {
+        const grid = Array.from({length:MAP_H},(_,y)=>Array.from({length:MAP_W},(_,x)=>(x===0||y===0||x===MAP_W-1||y===MAP_H-1)?1:0));
+        const wallCount = 13 + index * 3;
+        for(let i=0;i<wallCount;i++) { const x=2+Math.floor(rng(i*3+index*13)*15), y=2+Math.floor(rng(i*5+index*29)*9); if((x<5&&y>8)||(x>14&&y<4)) continue; grid[y][x]=1; if(index>4 && i%3===0 && x<MAP_W-2) grid[y][x+1]=1; }
+        const open=[]; for(let y=1;y<MAP_H-1;y++) for(let x=1;x<MAP_W-1;x++) if(!grid[y][x]) open.push({x:x+.5,y:y+.5});
+        const pick = (n) => open[Math.floor(rng(n+index*41)*open.length)];
+        const start = {x:1.5,y:MAP_H-2.5}, key = pick(100), exit = {x:MAP_W-1.5,y:1.5};
+        grid[Math.floor(start.y)][Math.floor(start.x)]=0; grid[Math.floor(exit.y)][Math.floor(exit.x)]=0;
+        const coins = Array.from({length:3+Math.min(4,Math.floor(index/2))},(_,i)=>({...pick(200+i),collected:false}));
+        const inspectables = Array.from({length:3},(_,i)=>({...pick(300+i),inspected:false,kind:['PAINTING','STORAGE','MANTEL'][i],clue:['The portrait faces the room where the key sleeps.','The old cabinet remembers the hiding place: look low, behind wood.','The mantel clock stopped when the key was hidden nearby.'][i]}));
+        const props = Array.from({length:7+index},(_,i)=>({...pick(400+i),kind:i%3===0?'PORTRAIT':i%3===1?'CANDLE':'VASE'}));
+        const keySpot = inspectables[index%inspectables.length];
+        return {index,grid,player:{x:start.x,y:start.y,angle:0},key:{x:keySpot.x,y:keySpot.y,collected:false},exit,coins,inspectables,props,hint:false};
+      }
+      function reset() { state={running:false,over:false,escaped:0,score:0,timeLeft:TOTAL,roomStartedAt:performance.now(),lastAlert:TOTAL,room:newRoom(0)}; updateUI(); draw(); }
+      function start() { if(state.over)reset();state.running=true;state.over=false;state.timeLeft=TOTAL;state.lastAlert=TOTAL;state.roomStartedAt=performance.now();state.room=newRoom(0);ui.overlay.classList.add('hidden');showToast('Find the brass key. The cyan door is your way out.');lastFrame=performance.now();requestAnimationFrame(loop); }
+      function end(win) { state.running=false;state.over=true;ui.overlay.classList.remove('hidden');ui.overlayTitle.textContent=win?'You escaped all ten rooms!':'The clock ran out.';ui.overlayText.textContent=win?'The haunted house releases you. Every coin counted.':'The doors sealed shut. Restart and move faster next run.';ui.start.textContent='Play again';updateUI(); }
+      function escapeRoom() { const elapsed=(performance.now()-state.roomStartedAt)/1000;const bonus=Math.max(100,Math.round(900-elapsed*35))+state.escaped*50;state.score+=bonus;state.escaped++;if(state.escaped>=10)return end(true);state.room=newRoom(state.escaped);state.roomStartedAt=performance.now();updateUI();showToast('Room escaped! +'+bonus+' points'); }
+      function showToast(message) { ui.toast.textContent=message;ui.toast.classList.add('show');clearTimeout(toastTimeout);toastTimeout=setTimeout(()=>ui.toast.classList.remove('show'),2200); }
+      function useHint() { if(!state.running)return;if(state.room.hint)return showToast("You already used this room's hint.");state.room.hint=true;ui.hintText.textContent=hints[state.room.index];ui.hintBox.classList.remove('hidden');setTimeout(()=>ui.hintBox.classList.add('hidden'),4200); }
+      function updateUI() { const seconds=Math.max(0,Math.ceil(state?.timeLeft??TOTAL));ui.timer.textContent=`${String(Math.floor(seconds/60)).padStart(2,'0')}:${String(seconds%60).padStart(2,'0')}`;ui.timerBox.classList.toggle('low',seconds<=60);ui.score.textContent=String(state?.score||0).padStart(4,'0');ui.escaped.textContent=`${state?.escaped||0} / 10`;ui.progress.style.width=`${Math.max(10,(state?.escaped||0)*10)}%`;const idx=state?.room?.index||0;ui.roomName.textContent=`Room ${String(idx+1).padStart(2,'0')}`;ui.roomDifficulty.textContent=`${names[idx]} · ${idx<2?'Easy':idx<5?'Tricky':idx<8?'Hard':'Brutal'}`;if(ui.clueStatus)ui.clueStatus.textContent=`${state?.room?.inspectables?.filter(c=>c.inspected).length||0} / 3 inspected`; }
+      function blocked(x,y) { const r=.18; for(const [px,py] of [[x-r,y-r],[x+r,y-r],[x-r,y+r],[x+r,y+r]]) if(state.room.grid[Math.floor(py)]?.[Math.floor(px)]) return true; return false; }
+      function near(a,b,d=.38) { return Math.hypot(a.x-b.x,a.y-b.y)<d; }
+      function update(dt) { const p=state.room.player;const move=(keys.ArrowUp?1:0)-(keys.ArrowDown?1:0),turn=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0);p.angle+=turn*2.25*dt;const nx=p.x+Math.cos(p.angle)*move*2.15*dt,ny=p.y+Math.sin(p.angle)*move*2.15*dt;if(!blocked(nx,p.y))p.x=nx;if(!blocked(p.x,ny))p.y=ny;state.room.inspectables.forEach(o=>{if(inspectPulse&&!o.inspected&&near(p,o,.72)){o.inspected=true;showToast(o.clue);}});state.room.coins.forEach(c=>{if(!c.collected&&near(p,c)){c.collected=true;state.score+=100;showToast('+100 coin');}});if(!state.room.key.collected&&near(p,state.room.key,.27)){state.room.key.collected=true;showToast('Your fingers find the hidden key. Find the exit door.');}if(state.room.key.collected&&near(p,state.room.exit,.48))escapeRoom();inspectPulse=false; }
+      function cast(angle) { const p=state.room.player,dx=Math.cos(angle),dy=Math.sin(angle);let x=Math.floor(p.x),y=Math.floor(p.y),sx=dx<0?-1:1,sy=dy<0?-1:1,ddx=Math.abs(1/dx),ddy=Math.abs(1/dy),sdx=dx<0?(p.x-x)*ddx:(x+1-p.x)*ddx,sdy=dy<0?(p.y-y)*ddy:(y+1-p.y)*ddy,side=0;for(let i=0;i<40;i++){if(sdx<sdy){sdx+=ddx;x+=sx;side=0;}else{sdy+=ddy;y+=sy;side=1;}if(state.room.grid[y]?.[x]){const d=side===0?(x-p.x+(1-sx)/2)/dx:(y-p.y+(1-sy)/2)/dy;return {d:Math.max(.01,d),side};}}return {d:20,side:0}; }
+      function project(obj) { const p=state.room.player,dx=obj.x-p.x,dy=obj.y-p.y,dist=Math.hypot(dx,dy),ang=Math.atan2(dy,dx)-p.angle;let a=Math.atan2(Math.sin(ang),Math.cos(ang));return {dist,ang:a,x:W/2+a/(FOV/2)*(W/2)}; }
+      function drawSprite(obj,color,label,scale=1) { const q=project(obj);if(Math.abs(q.ang)>FOV*.62)return;const d=q.dist*Math.cos(q.ang),size=clamp(H/d*scale,5,H*1.2),x=q.x;if(d<.2)return;ctx.save();ctx.shadowBlur=label==='PROP'?8:18;ctx.shadowColor=color;ctx.fillStyle=color;if(label==='KEY'){ctx.fillRect(x-size*.16,H/2-size*.32,size*.32,size*.64);ctx.fillRect(x-size*.04,H/2-size*.05,size*.42,size*.11);ctx.fillRect(x+size*.24,H/2+size*.08,size*.12,size*.18);}else if(label==='EXIT'){ctx.strokeStyle=color;ctx.lineWidth=Math.max(2,size*.08);ctx.strokeRect(x-size*.32,H/2-size*.5,size*.64,size);ctx.fillStyle='rgba(143,182,161,.18)';ctx.fillRect(x-size*.25,H/2-size*.42,size*.5,size*.84);}else if(label==='PAINTING'||label==='PORTRAIT'){ctx.fillStyle='#281b1b';ctx.fillRect(x-size*.4,H/2-size*.5,size*.8,size);ctx.strokeStyle='#714c3b';ctx.lineWidth=Math.max(2,size*.07);ctx.strokeRect(x-size*.34,H/2-size*.43,size*.68,size*.84);ctx.fillStyle='#66716b';ctx.beginPath();ctx.arc(x,H/2-size*.1,size*.14,0,Math.PI*2);ctx.fill();ctx.fillStyle='#1a1519';ctx.fillRect(x-size*.17,H/2+size*.1,size*.34,size*.19);}else if(label==='STORAGE'){ctx.fillStyle='#3a2924';ctx.fillRect(x-size*.42,H/2-size*.36,size*.84,size*.7);ctx.strokeStyle='#a37b55';ctx.lineWidth=Math.max(2,size*.06);ctx.strokeRect(x-size*.38,H/2-size*.31,size*.76,size*.6);ctx.beginPath();ctx.moveTo(x-size*.38,H/2-size*.02);ctx.lineTo(x+size*.38,H/2-size*.02);ctx.stroke();ctx.fillStyle='#cf9c5d';ctx.fillRect(x+size*.18,H/2-size*.04,size*.06,size*.08);}else if(label==='MANTEL'){ctx.fillStyle='#422a25';ctx.fillRect(x-size*.5,H/2+size*.08,size,size*.16);ctx.fillRect(x-size*.37,H/2-size*.25,size*.74,size*.33);ctx.fillStyle='#9e7850';ctx.fillRect(x-size*.25,H/2-size*.18,size*.5,size*.04);ctx.fillStyle='#bb8650';ctx.beginPath();ctx.arc(x,H/2-size*.35,size*.1,0,Math.PI*2);ctx.fill();}else if(label==='CANDLE'){ctx.fillStyle='#6e4b34';ctx.fillRect(x-size*.12,H/2-size*.18,size*.24,size*.42);ctx.fillStyle='#e4ad5d';ctx.beginPath();ctx.arc(x,H/2-size*.26,size*.12,0,Math.PI*2);ctx.fill();}else if(label==='VASE'){ctx.fillStyle='#6c4d4c';ctx.beginPath();ctx.moveTo(x-size*.2,H/2+size*.3);ctx.lineTo(x+size*.2,H/2+size*.3);ctx.lineTo(x+size*.12,H/2-size*.12);ctx.lineTo(x-size*.12,H/2-size*.12);ctx.closePath();ctx.fill();}else{ctx.fillRect(x-size*.13,H/2-size*.16,size*.26,size*.32);ctx.fillStyle='#fff0a7';ctx.fillRect(x-size*.04,H/2-size*.08,size*.08,size*.08);}ctx.restore(); }
+      function draw() { const sx=canvas.width/W,sy=canvas.height/H;ctx.setTransform(sx,0,0,sy,0,0);ctx.fillStyle='#0d0809';ctx.fillRect(0,0,W,H);const horizon=H*.48;const sky=ctx.createLinearGradient(0,0,0,horizon);sky.addColorStop(0,'#090707');sky.addColorStop(1,'#3a2020');ctx.fillStyle=sky;ctx.fillRect(0,0,W,horizon);const floor=ctx.createLinearGradient(0,horizon,0,H);floor.addColorStop(0,'#2b1b1b');floor.addColorStop(1,'#090607');ctx.fillStyle=floor;ctx.fillRect(0,horizon,W,H-horizon);for(let y=horizon+18;y<H;y+=22){ctx.strokeStyle=`rgba(151,105,78,${.1+(y-horizon)/H*.12})`;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}const rays=Math.floor(W/3);for(let i=0;i<rays;i++){const camera=(i/(rays-1)-.5)*FOV;const hit=cast(state.room.player.angle+camera);const corrected=hit.d*Math.cos(camera),wallH=Math.min(H*1.45,H/corrected*.76),top=horizon-wallH/2;const shade=clamp(176-corrected*12-(hit.side?26:0),22,142);ctx.fillStyle=`rgb(${shade*.48},${shade*.52},${shade*.54})`;ctx.fillRect(i*3,top,4,wallH);if(wallH>18){ctx.fillStyle='rgba(33,11,13,.42)';ctx.fillRect(i*3,top,4,3);if(i%13===0){ctx.fillStyle='rgba(229,174,112,.09)';ctx.fillRect(i*3,top+wallH*.28,4,2);}}}const room=state.room;room.props.concat(room.inspectables).sort((a,b)=>project(b).dist-project(a).dist).forEach(o=>drawSprite(o,o.kind==='CANDLE'?'#d69a58':o.kind==='PAINTING'?'#8b5960':o.kind==='STORAGE'?'#927052':o.kind==='MANTEL'?'#a27755':'#83615a',o.kind,.48));drawSprite(room.exit,room.key.collected?'#8fb6a1':'#493d3b','EXIT',.8);room.coins.filter(c=>!c.collected).sort((a,b)=>project(b).dist-project(a).dist).forEach(c=>drawSprite(c,'#c99a4c','COIN',.2));ctx.strokeStyle='rgba(238,206,177,.55)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(W/2-8,H/2);ctx.lineTo(W/2+8,H/2);ctx.moveTo(W/2,H/2-8);ctx.lineTo(W/2,H/2+8);ctx.stroke(); }
+      function loop(now) { if(!state.running)return;const dt=Math.min(.04,(now-lastFrame)/1000);lastFrame=now;state.timeLeft-=dt;if(state.timeLeft<=0)return end(false);const whole=Math.ceil(state.timeLeft);if(whole%60===0&&whole!==state.lastAlert){state.lastAlert=whole;showToast(`${Math.ceil(whole/60)} minute${whole===60?'':'s'} left`);}update(dt);updateUI();draw();requestAnimationFrame(loop); }
+      function resize(){canvas.width=W;canvas.height=H;draw();}window.addEventListener('resize',resize);window.addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();keys[e.key]=true;if(e.code==='Space')inspectPulse=true;if(e.key.toLowerCase()==='h')useHint();});window.addEventListener('keyup',e=>keys[e.key]=false);ui.start.onclick=start;document.getElementById('restartBtn').onclick=()=>{reset();start();};document.getElementById('hintBtn').onclick=useHint;reset();resize();
+    })();
+  </script>
+</body>
+</html>
