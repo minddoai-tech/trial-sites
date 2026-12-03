@@ -1,5 +1,14 @@
 [
   {
+    "slug": "allyson-last-flight",
+    "trialId": "d736e261-e849-4389-ada1-fb786c87e8ab",
+    "studentName": "Allyson",
+    "title": "Last Flight",
+    "description": "Your thrusters are damaged. Your oxygen is finite. Thread the wreckage and guide the Orpheus back to Earth before the tank runs dry.",
+    "submittedAt": "2026-12-03T00:47:56.904Z",
+    "thumbnail": "allyson-last-flight/thumb.png"
+  },
+  {
     "slug": "timothy-chen-steelpoint",
     "trialId": "16718528-6e15-401d-9d77-ed0069f94918",
     "studentName": "Timothy Chen",
