@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Countdown Dash</title>
+  <style>
+    :root {
+      --ink: #17233b;
+      --muted: #64708a;
+      --cream: #fffaf0;
+      --paper: #fffdf8;
+      --line: #eadfcf;
+      --coral: #ef6b5d;
+      --coral-dark: #d9564a;
+      --teal: #37a89a;
+      --gold: #f4bd4b;
+      --sky: #dff3f5;
+      --shadow: 0 16px 40px rgba(45, 55, 85, .12);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background: var(--cream);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    .app-shell { width: min(1040px, calc(100% - 32px)); margin: 0 auto; padding: 28px 0 42px; }
+    .topbar { display: flex; justify-content: space-between; gap: 16px; align-items: center; margin-bottom: 22px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 14px; color: #fff; background: var(--coral); font-size: 22px; box-shadow: 0 8px 18px rgba(239, 107, 93, .28); }
+    .brand h1 { margin: 0; font-size: 19px; letter-spacing: -.02em; }
+    .brand p { margin: 2px 0 0; color: var(--muted); font-size: 12px; }
+    .instructions { border: 1px solid var(--line); background: rgba(255,255,255,.72); color: var(--muted); border-radius: 999px; padding: 10px 14px; font-size: 12px; }
+
+    .hud { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 22px; margin-bottom: 16px; }
+    .time-label { display: flex; justify-content: space-between; margin-bottom: 7px; font-weight: 800; font-size: 13px; }
+    .time-label span:last-child { color: var(--coral-dark); font-variant-numeric: tabular-nums; }
+    .time-track { height: 13px; overflow: hidden; border: 1px solid #ebcfbb; border-radius: 99px; background: #f6dfd1; }
+    #time-fill { height: 100%; width: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--coral), var(--gold)); transition: width .25s linear; }
+    .distance-chip { min-width: 160px; padding: 10px 14px; border-radius: 14px; background: var(--ink); color: white; text-align: right; }
+    .distance-chip small { display: block; color: #b7c3dc; font-size: 11px; }
+    .distance-chip strong { font-size: 20px; letter-spacing: -.03em; }
+
+    .scene { position: relative; height: 230px; overflow: hidden; border: 1px solid #cbe4e4; border-radius: 24px; background: linear-gradient(#b9e6ec 0%, var(--sky) 64%, #f5e7bd 64%, #f9ebc3 100%); box-shadow: var(--shadow); }
+    .sun { position: absolute; width: 65px; height: 65px; top: 24px; right: 12%; border-radius: 50%; background: #ffe2a4; box-shadow: 0 0 0 12px rgba(255,226,164,.28); }
+    .cloud { position: absolute; width: 112px; height: 22px; border-radius: 50px; background: rgba(255,255,255,.6); }
+    .cloud::before, .cloud::after { content: ""; position: absolute; bottom: 0; border-radius: 50%; background: inherit; }
+    .cloud::before { left: 20px; width: 36px; height: 36px; }
+    .cloud::after { left: 53px; width: 48px; height: 48px; }
+    .cloud.one { top: 36px; left: 13%; }
+    .cloud.two { top: 75px; right: 27%; transform: scale(.66); opacity: .75; }
+    .hill { position: absolute; bottom: 40px; width: 580px; height: 150px; border-radius: 50% 50% 0 0; background: #b8dcb7; }
+    .hill.back { left: -180px; background: #9bcdb4; }
+    .hill.front { right: -250px; bottom: 34px; background: #a8d3a9; }
+    .road { position: absolute; right: 0; bottom: 0; left: 0; height: 65px; background: #d6aa73; border-top: 4px solid #ebcc91; }
+    .road::after { content: ""; position: absolute; left: 0; top: 28px; width: 100%; height: 5px; background: repeating-linear-gradient(90deg, #fff5cc 0 38px, transparent 38px 72px); opacity: .8; }
+    .finish { position: absolute; right: 7%; bottom: 50px; height: 126px; width: 12px; background: #fffdf8; box-shadow: 0 0 0 2px #5d7090; z-index: 3; }
+    .finish::before { content: "FINISH"; position: absolute; bottom: 104px; left: -25px; padding: 4px 7px; border-radius: 6px; background: var(--coral); color: white; font-size: 10px; font-weight: 900; letter-spacing: .08em; }
+    .flag { position: absolute; top: 0; left: 10px; width: 45px; height: 28px; background: repeating-linear-gradient(90deg, #fff 0 8px, var(--coral) 8px 16px); clip-path: polygon(0 0,100% 0,75% 100%,0 100%); }
+    .runner { position: absolute; z-index: 5; left: 8%; bottom: 39px; width: 67px; height: 98px; transition: left .5s cubic-bezier(.2,.8,.2,1); }
+    .runner .head { position: absolute; left: 23px; top: 0; width: 27px; height: 27px; border-radius: 50%; background: #9e654a; border: 3px solid var(--ink); }
+    .runner .body { position: absolute; left: 20px; top: 25px; width: 34px; height: 43px; border-radius: 18px 18px 11px 11px; background: var(--coral); border: 3px solid var(--ink); }
+    .runner .leg, .runner .arm { position: absolute; width: 9px; border-radius: 8px; background: var(--ink); transform-origin: top center; }
+    .runner .leg { top: 63px; height: 36px; }
+    .runner .leg.a { left: 26px; transform: rotate(27deg); }
+    .runner .leg.b { left: 43px; transform: rotate(-34deg); }
+    .runner .arm { top: 32px; height: 29px; }
+    .runner .arm.a { left: 18px; transform: rotate(42deg); }
+    .runner .arm.b { left: 47px; transform: rotate(-52deg); }
+    .runner.running .leg.a { animation: stride .28s infinite alternate; }
+    .runner.running .leg.b { animation: stride2 .28s infinite alternate; }
+    @keyframes stride { to { transform: rotate(-30deg); } }
+    @keyframes stride2 { to { transform: rotate(29deg); } }
+
+    .game-card { display: grid; grid-template-columns: 1.3fr .7fr; gap: 26px; margin-top: 20px; padding: 28px; border: 1px solid var(--line); border-radius: 24px; background: var(--paper); box-shadow: var(--shadow); }
+    .eyebrow { margin: 0 0 8px; color: var(--teal); font-size: 12px; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; }
+    .question { min-height: 84px; margin: 0; font-size: clamp(25px, 4vw, 38px); line-height: 1.15; letter-spacing: -.04em; }
+    .question-note { margin: 10px 0 18px; color: var(--muted); font-size: 13px; }
+    .answer-row { display: flex; gap: 10px; }
+    input { width: 100%; min-width: 0; border: 2px solid var(--line); border-radius: 13px; padding: 14px 15px; color: var(--ink); background: #fff; font-size: 18px; outline: none; }
+    input:focus { border-color: var(--teal); box-shadow: 0 0 0 4px rgba(55,168,154,.14); }
+    button { cursor: pointer; border: 0; border-radius: 13px; padding: 13px 18px; font: inherit; font-weight: 800; transition: transform .15s, filter .15s; }
+    button:hover { filter: brightness(.97); transform: translateY(-1px); }
+    button:active { transform: translateY(1px); }
+    .submit { flex: 0 0 auto; color: white; background: var(--teal); }
+    .status { min-height: 24px; margin: 12px 0 0; color: var(--muted); font-size: 13px; font-weight: 700; }
+    .status.good { color: #258c69; }
+    .status.bad { color: var(--coral-dark); }
+    .stats { display: grid; align-content: start; gap: 12px; padding-left: 22px; border-left: 1px solid var(--line); }
+    .stat { padding: 13px 14px; border-radius: 14px; background: #f8f3e8; }
+    .stat span { display: block; margin-bottom: 2px; color: var(--muted); font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; }
+    .stat strong { font-size: 23px; }
+    .legend { margin-top: 14px; color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .legend b { color: var(--ink); }
+
+    .overlay { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 22px; background: rgba(23,35,59,.42); }
+    .overlay.hidden { display: none; }
+    .modal { width: min(440px, 100%); padding: 32px; border-radius: 24px; background: var(--paper); box-shadow: 0 22px 60px rgba(23,35,59,.25); text-align: center; }
+    .modal .badge { display: inline-grid; place-items: center; width: 64px; height: 64px; margin-bottom: 14px; border-radius: 50%; color: white; background: var(--teal); font-size: 30px; }
+    .modal h2 { margin: 0 0 8px; font-size: 29px; letter-spacing: -.04em; }
+    .modal p { margin: 0 0 22px; color: var(--muted); line-height: 1.5; }
+    .restart { color: white; background: var(--coral); }
+    @media (max-width: 700px) {
+      .app-shell { width: min(100% - 20px, 560px); padding-top: 18px; }
+      .instructions { display: none; }
+      .hud { grid-template-columns: 1fr; gap: 12px; }
+      .distance-chip { text-align: left; }
+      .game-card { grid-template-columns: 1fr; padding: 22px; }
+      .stats { grid-template-columns: repeat(2, 1fr); padding: 16px 0 0; border-top: 1px solid var(--line); border-left: 0; }
+      .legend { grid-column: 1 / -1; }
+      .scene { height: 195px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <div class="brand"><div class="brand-mark">∑</div><div><h1>Countdown Dash</h1><p>Think fast. Run far.</p></div></div>
+      <div class="instructions">Solve → submit → advance. Misses cost 25 m.</div>
+    </header>
+
+    <section class="hud" aria-label="Race progress">
+      <div><div class="time-label"><span>PROBLEM TIME</span><span id="time-text">00:10</span></div><div class="time-track"><div id="time-fill"></div></div></div>
+      <div class="distance-chip"><small>RACE DISTANCE</small><strong><span id="distance-text">0</span> / 800 m</strong></div>
+    </section>
+
+    <section class="scene" aria-label="Runner on the course">
+      <div class="sun"></div><div class="cloud one"></div><div class="cloud two"></div><div class="hill back"></div><div class="hill front"></div><div class="road"></div>
+      <div class="finish"><div class="flag"></div></div>
+      <div id="runner" class="runner running" aria-hidden="true"><div class="head"></div><div class="body"></div><div class="leg a"></div><div class="leg b"></div><div class="arm a"></div><div class="arm b"></div></div>
+    </section>
+
+    <section class="game-card">
+      <div>
+        <p class="eyebrow" id="level-label">Level 1 · Warm-up</p>
+        <h2 class="question" id="question">Loading problem…</h2>
+        <p class="question-note">Enter a whole-number answer before this problem’s 10–15 second clock runs out.</p>
+        <form id="answer-form" class="answer-row">
+          <input id="answer" type="number" inputmode="numeric" autocomplete="off" placeholder="Your answer" aria-label="Your answer" required />
+          <button class="submit" type="submit">Run!</button>
+        </form>
+        <p class="status" id="status" aria-live="polite">Solve quickly—the clock is already running.</p>
+      </div>
+      <aside class="stats" aria-label="Race stats">
+        <div class="stat"><span>Problems solved</span><strong id="solved">0</strong></div>
+        <div class="stat"><span>Best streak</span><strong id="streak">0</strong></div>
+        <div class="stat"><span>Next reward</span><strong id="reward">50 m</strong></div>
+        <p class="legend"><b>Tip:</b> Harder problems give you more meters, but also give you less time to think. You can’t go below 0 m.</p>
+      </aside>
+    </section>
+  </main>
+
+  <div id="overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="result-title">
+    <div class="modal"><div class="badge" id="result-badge">✓</div><h2 id="result-title">You made it!</h2><p id="result-copy"></p><button class="restart" id="restart">Run it again</button></div>
+  </div>
+
+  <script>
+    (() => {
+      const FINISH = 800;
+      const $ = (id) => document.getElementById(id);
+      const ui = { question: $('question'), level: $('level-label'), answer: $('answer'), status: $('status'), distance: $('distance-text'), time: $('time-text'), fill: $('time-fill'), runner: $('runner'), solved: $('solved'), streak: $('streak'), reward: $('reward'), overlay: $('overlay'), resultTitle: $('result-title'), resultCopy: $('result-copy'), badge: $('result-badge') };
+
+      const problems = [
+        { level: 'Level 1 · Warm-up', text: 'What is 3⁴ − 2⁵?', answer: 49, meters: 50, seconds: 10 },
+        { level: 'Level 1 · Warm-up', text: 'What is the sum of the first 15 positive integers?', answer: 120, meters: 50, seconds: 10 },
+        { level: 'Level 2 · Stretch', text: 'If 3x + 5 = 2x + 19, what is x?', answer: 14, meters: 100, seconds: 12 },
+        { level: 'Level 2 · Stretch', text: 'What is 6 choose 2 (written C(6, 2))?', answer: 15, meters: 100, seconds: 12 },
+        { level: 'Level 3 · Sprint', text: 'What is the units digit of 7²⁰²⁵?', answer: 7, meters: 150, seconds: 14 },
+        { level: 'Level 3 · Sprint', text: 'A regular hexagon has side length 6. What is its perimeter?', answer: 36, meters: 150, seconds: 14 },
+        { level: 'Level 4 · Final push', text: 'A right triangle has legs 9 and 12. What is its area?', answer: 54, meters: 200, seconds: 15 },
+        { level: 'Level 4 · Final push', text: 'A two-digit number has digit sum 11. Its tens digit is 3 more than its ones digit. What is the number?', answer: 74, meters: 200, seconds: 15 }
+      ];
+      let current = 0, distance = 0, timeLeft = 10, timeLimit = 10, solved = 0, streak = 0, bestStreak = 0, timer = null, locked = false;
+
+      function loadProblem() {
+        const p = problems[current % problems.length];
+        ui.level.textContent = p.level;
+        ui.question.textContent = p.text;
+        ui.reward.textContent = p.meters + ' m';
+        timeLimit = p.seconds;
+        timeLeft = timeLimit;
+        ui.answer.value = '';
+        clearInterval(timer);
+        timer = setInterval(() => {
+          if (locked) return;
+          timeLeft--;
+          render();
+          if (timeLeft <= 0) handleTimeout();
+        }, 1000);
+        ui.answer.focus();
+      }
+      function formatTime(s) { return `00:${String(Math.max(0, s)).padStart(2, '0')}`; }
+      function render() {
+        ui.distance.textContent = distance;
+        ui.solved.textContent = solved;
+        ui.streak.textContent = bestStreak;
+        ui.time.textContent = formatTime(timeLeft);
+        ui.fill.style.width = `${(timeLeft / timeLimit) * 100}%`;
+        ui.runner.style.left = `${8 + Math.min(distance / FINISH, 1) * 81}%`;
+      }
+      function handleTimeout() {
+        clearInterval(timer);
+        distance = Math.max(0, distance - 25);
+        streak = 0;
+        ui.status.className = 'status bad';
+        ui.status.textContent = 'Time! −25 meters. The next problem is ready.';
+        current++;
+        render();
+        loadProblem();
+      }
+      function finish(won) {
+        locked = true; clearInterval(timer); ui.runner.classList.remove('running');
+        ui.resultTitle.textContent = won ? 'You made it!' : 'Time’s up!';
+        ui.badge.textContent = won ? '✓' : '×'; ui.badge.style.background = won ? 'var(--teal)' : 'var(--coral)';
+        ui.resultCopy.textContent = won ? `You crossed 800 meters with ${timeLeft} seconds left on the final problem and solved ${solved} problem${solved === 1 ? '' : 's'}.` : `You reached ${distance} meters. Keep your head up—the next run starts fresh.`;
+        ui.overlay.classList.remove('hidden');
+      }
+      $('answer-form').addEventListener('submit', (event) => {
+        event.preventDefault(); if (locked) return;
+        const p = problems[current % problems.length]; const guess = Number(ui.answer.value);
+        if (!Number.isFinite(guess)) return;
+        if (guess === p.answer) {
+          distance = Math.min(FINISH, distance + p.meters); solved++; streak++; bestStreak = Math.max(bestStreak, streak);
+          ui.status.className = 'status good'; ui.status.textContent = `Correct! +${p.meters} meters. Next problem incoming.`;
+          if (distance >= FINISH) { render(); finish(true); return; }
+        } else {
+          distance = Math.max(0, distance - 25); streak = 0;
+          ui.status.className = 'status bad'; ui.status.textContent = `Not quite—the answer was ${p.answer}. −25 meters.`;
+        }
+        clearInterval(timer); current++; render(); loadProblem();
+      });
+      $('restart').addEventListener('click', () => { clearInterval(timer); current = 0; distance = 0; timeLeft = 10; timeLimit = 10; solved = 0; streak = 0; bestStreak = 0; locked = false; ui.overlay.classList.add('hidden'); ui.status.className = 'status'; ui.status.textContent = 'Solve quickly—the clock is already running.'; ui.runner.classList.add('running'); loadProblem(); render(); });
+      loadProblem(); render();
+    })();
+  </script>
+</body>
+</html>

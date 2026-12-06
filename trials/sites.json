@@ -1,5 +1,14 @@
 [
   {
+    "slug": "sophia-xu-countdown-dash",
+    "trialId": "9208a581-c92f-44cb-b52b-9d87a1bb583f",
+    "studentName": "Sophia Xu",
+    "title": "Countdown Dash",
+    "description": "Do several Mathcounts Countdown style math problems, win if you reach the finish line before the time bar runs out",
+    "submittedAt": "2026-12-06T00:06:26.540Z",
+    "thumbnail": "sophia-xu-countdown-dash/thumb.png"
+  },
+  {
     "slug": "greysonwong-dino-game",
     "trialId": "0f10607b-0d39-42aa-ba3c-3d05c5ffb66f",
     "studentName": "GreysonWong",
