@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>换装游戏</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="game-shell" aria-live="polite">
+      <div class="top-ribbon">
+        <span class="ribbon-dot"></span>
+        <span>换装游戏</span>
+        <span class="ribbon-dot"></span>
+      </div>
+
+      <section id="start-screen" class="screen start-screen">
+        <div class="start-copy">
+          <p class="eyebrow">A TINY DRESS-UP GAME</p>
+          <h1>给佳宁换个造型</h1>
+          <p class="intro">
+            为佳宁挑选一套精致又特别的造型。<br />
+            点选衣橱中的单品，完成你的专属搭配。
+          </p>
+          <button id="start-button" class="primary-button" type="button">换装</button>
+        </div>
+
+        <div class="start-doll-wrap" aria-label="穿着荧光绿衣服的佳宁">
+          <div class="sparkle sparkle-one">✦</div>
+          <div class="sparkle sparkle-two">✧</div>
+          <div class="start-doll doll doll-start">
+            <div class="doll-hair hair-green"></div>
+            <div class="doll-head">
+              <div class="doll-eye eye-dark eye-left"></div>
+              <div class="doll-eye eye-dark eye-right"></div>
+              <div class="doll-mouth smile-mouth"></div>
+            </div>
+            <div class="doll-neck"></div>
+            <div class="doll-top top-lime"></div>
+            <div class="doll-arm arm-left"></div>
+            <div class="doll-arm arm-right"></div>
+            <div class="doll-legs">
+              <div class="leg leg-left"></div>
+              <div class="leg leg-right"></div>
+            </div>
+            <div class="doll-shoe shoe-green shoe-left"></div>
+            <div class="doll-shoe shoe-green shoe-right"></div>
+          </div>
+          <div class="start-caption">初始造型：荧光绿短袖短裤、绿色长发、绿色拖鞋</div>
+        </div>
+      </section>
+
+      <section id="dress-screen" class="screen dress-screen hidden">
+        <div class="screen-heading">
+          <div>
+            <p class="eyebrow">STEP 01 / STYLE THE DOLL</p>
+            <h2>佳宁的换装台</h2>
+          </div>
+          <div class="wardrobe-mood">为她搭配今天的心情</div>
+        </div>
+
+        <div class="dress-layout">
+          <aside class="preview-panel">
+            <div class="panel-label">当前造型</div>
+            <div id="doll-preview" class="preview-stage" aria-label="佳宁当前造型预览">
+              <div class="moon moon-one"></div>
+              <div class="moon moon-two"></div>
+              <div class="doll doll-preview">
+                <div id="preview-hair" class="doll-hair hair-green"></div>
+                <div class="doll-head" id="preview-head">
+                  <div id="preview-eye-left" class="doll-eye eye-dark eye-left"></div>
+                  <div id="preview-eye-right" class="doll-eye eye-dark eye-right"></div>
+                  <div class="doll-mouth smile-mouth"></div>
+                </div>
+                <div class="doll-neck"></div>
+                <div id="preview-top" class="doll-top top-lime"></div>
+                <div class="doll-arm arm-left"></div>
+                <div class="doll-arm arm-right"></div>
+                <div id="preview-bottom" class="doll-bottom bottom-lime"></div>
+                <div id="preview-skirt" class="doll-skirt skirt-hidden"></div>
+                <div class="doll-legs">
+                  <div id="preview-sock-left" class="doll-sock sock-hidden sock-left"></div>
+                  <div id="preview-sock-right" class="doll-sock sock-hidden sock-right"></div>
+                  <div class="leg leg-left"></div>
+                  <div class="leg leg-right"></div>
+                </div>
+                <div id="preview-shoe-left" class="doll-shoe shoe-green shoe-left"></div>
+                <div id="preview-shoe-right" class="doll-shoe shoe-green shoe-right"></div>
+              </div>
+              <div class="preview-floor"></div>
+            </div>
+            <button id="confirm-button" class="confirm-button" type="button">确认造型</button>
+            <button id="back-button" class="text-button" type="button">← 回到第一页</button>
+          </aside>
+
+          <div class="wardrobe-panel">
+            <div class="wardrobe-topline">
+              <p>每栏 10 件物品 · 点选后会立即穿到佳宁身上</p>
+              <div id="selection-count" class="selection-count">已选择 0 / 7</div>
+            </div>
+            <div id="category-tabs" class="category-tabs" role="tablist" aria-label="换装分类"></div>
+            <div id="item-grid" class="item-grid" aria-live="polite"></div>
+          </div>
+        </div>
+
+        <div id="panic-overlay" class="panic-overlay hidden" aria-hidden="true">
+          <div class="panic-noise"></div>
+          <div class="panic-copy">
+            <p class="eyebrow">SOMETHING WENT WRONG</p>
+            <h3>我不喜欢！</h3>
+            <p>啊——！！</p>
+          </div>
+          <div class="panic-doll-stage">
+            <div id="panic-doll" class="doll doll-preview panic-doll">
+              <div id="panic-hair" class="doll-hair hair-green"></div>
+              <div class="doll-head panic-head">
+                <div id="panic-eye-left" class="doll-eye eye-dark eye-left"></div>
+                <div id="panic-eye-right" class="doll-eye eye-dark eye-right"></div>
+                <div class="doll-mouth monster-mouth"></div>
+                <div class="panic-blood-face"></div>
+              </div>
+              <div class="doll-neck"></div>
+              <div id="panic-top" class="doll-top top-lime"></div>
+              <div class="doll-arm arm-left"></div>
+              <div class="doll-arm arm-right"></div>
+              <div id="panic-bottom" class="doll-bottom bottom-lime"></div>
+              <div id="panic-skirt" class="doll-skirt skirt-hidden"></div>
+              <div class="doll-legs">
+                <div id="panic-sock-left" class="doll-sock sock-hidden sock-left"></div>
+                <div id="panic-sock-right" class="doll-sock sock-hidden sock-right"></div>
+                <div class="leg leg-left"></div>
+                <div class="leg leg-right"></div>
+              </div>
+              <div id="panic-shoe-left" class="doll-shoe shoe-green shoe-left"></div>
+              <div id="panic-shoe-right" class="doll-shoe shoe-green shoe-right"></div>
+              <div id="panic-eye-cluster" class="panic-eye-cluster" aria-hidden="true"></div>
+            </div>
+          </div>
+          <div class="panic-caption">佳宁冲向了你……</div>
+        </div>
+      </section>
+
+      <section id="ending-screen" class="screen ending-screen hidden">
+        <div id="ending-blood" class="blood-overlay" aria-hidden="true"></div>
+        <div class="graveyard-sky"></div>
+        <div class="graveyard-mist mist-one"></div>
+        <div class="graveyard-mist mist-two"></div>
+        <div class="graveyard-content">
+          <p id="ending-kicker" class="eyebrow">ENDING</p>
+          <h2 id="ending-title">佳宁满意这套造型！</h2>
+          <p id="ending-message">你成功完成了她的换装。</p>
+          <div id="ending-doll" class="ending-doll doll doll-preview">
+            <div id="ending-hair" class="doll-hair hair-green"></div>
+            <div class="doll-head" id="ending-head">
+              <div id="ending-eye-left" class="doll-eye eye-dark eye-left"></div>
+              <div id="ending-eye-right" class="doll-eye eye-dark eye-right"></div>
+              <div id="ending-mouth" class="doll-mouth smile-mouth"></div>
+            </div>
+            <div class="doll-neck"></div>
+            <div id="ending-top" class="doll-top top-lime"></div>
+            <div class="doll-arm arm-left"></div>
+            <div class="doll-arm arm-right"></div>
+            <div id="ending-bottom" class="doll-bottom bottom-lime"></div>
+            <div id="ending-skirt" class="doll-skirt skirt-hidden"></div>
+            <div class="doll-legs">
+              <div id="ending-sock-left" class="doll-sock sock-hidden sock-left"></div>
+              <div id="ending-sock-right" class="doll-sock sock-hidden sock-right"></div>
+              <div class="leg leg-left"></div>
+              <div class="leg leg-right"></div>
+            </div>
+            <div id="ending-shoe-left" class="doll-shoe shoe-green shoe-left"></div>
+            <div id="ending-shoe-right" class="doll-shoe shoe-green shoe-right"></div>
+          </div>
+          <div class="graveyard-ground">
+            <span class="tombstone tombstone-one">RIP</span>
+            <span class="tombstone tombstone-two">佳</span>
+            <span class="tombstone tombstone-three">宁</span>
+          </div>
+          <button id="restart-button" class="primary-button" type="button">重新开始</button>
+        </div>
+      </section>
+    </main>
+
+    <script src="game.js"></script>
+  </body>
+</html>
