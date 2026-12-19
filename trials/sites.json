@@ -1,5 +1,14 @@
 [
   {
+    "slug": "benjamin-among-project",
+    "trialId": "d81bd304-e31a-4939-b613-45154f27c301",
+    "studentName": "Benjamin",
+    "title": "among project",
+    "description": "its a small game based off of among us",
+    "submittedAt": "2026-12-19T23:33:15.993Z",
+    "thumbnail": "benjamin-among-project/thumb.png"
+  },
+  {
     "slug": "angela",
     "trialId": "11bdab84-8bd3-4c9c-940a-ed1bdc2494c7",
     "studentName": "Angela",
