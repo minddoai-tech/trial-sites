@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Saint’s Run · Frontier Arcade</title>
+<link rel="stylesheet" href="frontier.css">
+</head>
+<body>
+<header><div class="wrap mast"><div class="brand"><span class="star">★</span> FRONTIER ARCADE</div><span class="edition">EST. 1890 <b>✦</b> RACING DIVISION</span></div></header>
+<main class="wrap">
+<section class="heading"><div><div class="eyebrow"><i></i> CROSS-COUNTRY HORSE RACE</div><h1>The Saint’s Run</h1><p>San Diego to the Atlantic. Five stages. Five sacred relics.</p></div><div class="actions"><button id="sound" aria-pressed="false" aria-label="Enable sound" title="Enable sound">♪</button><button id="restart">↻ &nbsp; Restart</button></div></section>
+<div class="layout"><section class="game">
+<div class="stats"><div><small>RACE POSITION</small><strong id="rank">2,400 <em>/ 2,400</em></strong></div><div><small>HORSE STAMINA</small><div id="stamina" aria-label="Stamina 100 percent"></div></div><div><small>DISTANCE</small><strong><span id="distance">0</span> <em>/ 3,200 mi</em></strong></div></div>
+<div class="scene"><canvas id="world" width="960" height="560" aria-label="3D horseback race viewed from behind your rider"></canvas><div class="stagebanner"><small id="stageNum">STAGE 01 / 05</small><b id="location">San Diego</b></div><span id="status">AT THE GATE</span><div id="combatHud">VIOLET SWIFT <b>SPIN NAILS</b></div></div>
+<div class="bar"><div aria-live="polite"><strong id="message">Ready to ride?</strong><p id="hint">Steer through gold relics and use your Stand to clear a path.</p></div><button id="go">Start race &nbsp; →</button></div>
+<div class="touch"><button data-key="ArrowLeft" aria-label="Steer left">◀</button><button data-key="ArrowRight" aria-label="Steer right">▶</button><button data-key="Space">Fire</button><button data-key="ShiftLeft">Gallop</button><button data-key="KeyE">Talk</button></div>
+</section><aside><section class="card route"><div class="eyebrow">ROUTE LOG</div><h2>The expedition</h2><ol id="stages"></ol></section>
+<section class="card relic"><div class="relichead"><div class="eyebrow">SAINT’S RELICS</div><b id="count">0 / 5</b></div><div id="slots"></div><p>Gather one relic in every stage.</p></section></aside></div>
+<section class="controls"><h2>Rider controls</h2><div><span><kbd>←</kbd> <kbd>→</kbd> Steer</span><span><kbd>SPACE</kbd> Fire nails</span><span><kbd>SHIFT</kbd> Gallop</span><span><kbd>E</kbd> Talk</span><span><kbd>P</kbd> Pause</span></div></section>
+</main><script src="frontier-3d.js"></script></body></html>
+                                                                                                                                                                                                     
