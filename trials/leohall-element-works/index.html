@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Element Works</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f5ee;color:#203e3b;font:16px system-ui,sans-serif}main{max-width:1180px;margin:auto;padding:32px 4vw}header,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:14px}header{border-bottom:1px solid #bac8bf;padding-bottom:22px}h1,h2,h3,p{margin:0}h1{font: bold clamp(32px,5vw,58px) Georgia,serif;letter-spacing:-2px}h2{font: bold 29px Georgia,serif}h3,small,label{font:700 11px monospace;text-transform:uppercase;letter-spacing:1.4px}button{font:inherit;color:inherit;cursor:pointer;border:1px solid #acbeb3;background:#fafaf4;border-radius:8px;padding:9px 14px}button:focus-visible{outline:3px solid #ed9a48}button:hover{filter:brightness(.95)}.layout{display:grid;grid-template-columns:250px 1fr;gap:20px;margin-top:24px}aside,article{border:1px solid #c4cfc5;border-radius:16px;overflow:hidden;background:#fbfcf6}aside{padding:20px}.shelf{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 24px}.tile{text-align:left;background:var(--color);border:1px solid #203e3b30;padding:9px 12px;cursor:grab;display:grid;gap:2px}.tile b{font: bold 27px Georgia,serif}.tile span{font-size:12px}.tile small{font-size:10px}.top,footer{padding:18px 22px}.field{position:relative;height:360px;overflow:hidden;background-color:#153f3e;background-image:radial-gradient(#678681 1px,transparent 1px);background-size:18px 18px}.field .tile{position:absolute;transform:translate(-50%,-50%);min-width:84px;z-index:2}.empty{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:16px;color:#d6e5d8;pointer-events:none}.empty strong{font:normal 25px Georgia,serif}.atom{position:relative;width:106px;height:106px}.atom i{position:absolute;top:36%;width:100%;height:30%;border:2px solid #a8cdb9;border-radius:50%}.atom i:nth-child(2){transform:rotate(60deg)}.atom i:nth-child(3){transform:rotate(-60deg)}.atom:after{content:'';position:absolute;inset:44%;border-radius:50%;background:#f3ae64}.guide{padding:18px 22px;background:#e8efdf;border-top:1px solid #c4cfc5;line-height:1.5}.guide h3{margin-bottom:5px}footer{min-height:74px;font-size:14px}progress{accent-color:#477c60;width:80px}dialog{max-width:360px;border:1px solid #a7b8ad;border-radius:14px;padding:24px;color:inherit;background:#fbfcf6}dialog p{margin:12px 0 22px}dialog::backdrop{background:#123b3980}#discoveries:empty:after{content:'Your discoveries appear here.';font-size:13px;color:#62746a;grid-column:span 2}#discoveries{margin-bottom:0}@media(max-width:700px){main{padding:16px}.layout{display:flex;flex-direction:column-reverse}.field{height:260px}.shelf{grid-template-columns:repeat(3,1fr)}aside{padding:16px}.top,footer,.guide{padding:14px}}
+</style></head><body><main><header><div><small>Four-element workshop</small><h1>Element Works</h1></div><button id="restart">↻ Restart</button></header>
+<div class="layout"><aside><h2>Library</h2><br><h3>Elements</h3><div id="elements" class="shelf"></div><h3>Discoveries</h3><div id="discoveries" class="shelf"></div></aside>
+<article><div class="top row"><h2>Sandbox</h2><label><span id="count"></span> <progress id="meter" aria-label="Discovery progress"></progress></label></div><div id="field" class="field"><div class="empty" id="empty"><div class="atom"><i></i><i></i><i></i></div><strong>Add your first element</strong></div></div><footer><span role="status" id="status"></span><button id="hint">Hint</button></footer><div class="guide"><h3>How to play</h3><p>Drag a tile into the sandbox, then drop another onto it to mix. You can also tap a library tile to add it, then tap two sandbox tiles to mix them. For larger recipes, press Select, choose your tiles, then press Mix. Drag a tile to Trash to remove it. Unlock every discovery to win.</p></div></article></div></main>
+<dialog id="confirmReset" aria-labelledby="restartTitle"><h2 id="restartTitle">Restart the workshop?</h2><p>This clears your sandbox, discoveries, and achievements.</p><div class="row"><button id="cancel">Keep playing</button><button id="reset">Restart</button></div></dialog>
+<script>
+const materials={
+ Water:['Water','💧','#c7e6f3'],Fire:['Fire','🔥','#ffd1af'],Earth:['Earth','🌱','#d6ddba'],Wind:['Wind','🌬️','#dae7e8'],
+ Clay:['Clay','🟤','#e9c9b7'],Sand:['Sand','🏖️','#f3e0ae'],Brick:['Brick','🧱','#eac2b2'],Glass:['Glass','🪟','#d4ece9'],Wall:['Wall','🏗️','#dbcab9'],Bowl:['Bowl','🥣','#e4d7ed'],Lantern:['Lantern','🏮','#f7d7ac']};
+// Each recipe has two or more ingredients followed by its result.
+Object.assign(materials,{
+ Steam:['Steam','♨️','#dcebf0'],Lava:['Lava','🌋','#ffb894'],Smoke:['Smoke','💨','#d8d6df'],
+ Plant:['Plant','🪴','#c8e4b8'],Wave:['Wave','🌊','#b5e1ef'],Dust:['Dust','🌫️','#e6d5b9'],
+ Tree:['Tree','🌳','#bddbb4'],Dandelion:['Dandelion','🌼','#f5e6aa'],Engine:['Engine','🚂','#d6dce2'],
+ Planet:['Planet','🪐','#ded5eb'],Lake:['Lake','🏞️','#c5e2ee'],Ocean:['Ocean','🌊','#aed5e6'],
+ Windmill:['Windmill','🌬️','#d9e3c4'],Energy:['Energy','⚡','#f8e4a6'],Dam:['Dam','🌉','#c8d9de'],
+ Wine:['Wine','🍷','#ead0db'],Flour:['Flour','🌾','#f0e6ce'],
+ Perfume:['Perfume','💐','#ebd9ec'],Poison:['Poison','☠️','#d5dfc4'],
+ Fog:['Fog','🌁','#dbe2e3'],Venus:['Venus','🟠','#efd8ad'],Mud:['Mud','🟫','#d8c5ae'],
+ Adam:['Adam','🧑','#e3d8c6'],Man:['Man','👨','#d2deeb'],Romeo:['Romeo','🎭','#ead0df'],
+ Stone:['Stone','🪨','#d9dbd3'],Obsidian:['Obsidian','◆','#d1cddd'],
+ Blade:['Blade','🗡️','#d5e0e5'],Knife:['Knife','🔪','#dadfe2']
+});
+const recipes=[
+ ['Water','Fire','Steam'],['Fire','Earth','Lava'],['Fire','Wind','Smoke'],
+ ['Water','Earth','Plant'],['Water','Wind','Wave'],['Earth','Wind','Dust'],
+ ['Plant','Plant','Tree'],['Plant','Wind','Dandelion'],['Fire','Steam','Engine'],
+ ['Earth','Dust','Planet'],['Water','Water','Lake'],['Lake','Lake','Ocean'],
+ ['Engine','Wind','Windmill'],['Water','Windmill','Energy'],['Energy','Lake','Dam'],
+ ['Dandelion','Water','Wine'],['Dandelion','Earth','Flour'],
+ ['Flour','Wine','Perfume'],['Perfume','Wine','Poison'],
+ ['Water','Smoke','Fog'],['Fog','Planet','Venus'],
+ ['Water','Dust','Clay'],['Wave','Earth','Sand'],['Clay','Fire','Brick'],
+ ['Sand','Fire','Glass'],['Brick','Brick','Wall'],['Clay','Water','Fire','Bowl'],
+ ['Glass','Fire','Clay','Lantern'],['Water','Clay','Mud'],['Venus','Mud','Adam'],['Adam','Earth','Man'],
+ ['Man','Poison','Romeo'],
+ ['Water','Lava','Stone'],['Lava','Stone','Obsidian'],
+ ['Stone','Obsidian','Blade'],['Obsidian','Blade','Knife']
+];
+const el=id=>document.getElementById(id), field=el('field'), found=new Set();
+let selected=null,drag=null;
+function tile(key){const [name,icon,color]=materials[key],b=document.createElement('button');b.className='tile';b.style.setProperty('--color',color);b.dataset.key=key;b.draggable=true;b.innerHTML='<b aria-hidden="true">'+icon+'</b><span>'+name+'</span>';b.ondragstart=e=>{drag=b;e.dataTransfer.setData('text/plain',key)};b.ondragend=()=>drag=null;return b}
+function shelf(key,id){const b=tile(key);b.onclick=()=>add(key);el(id).append(b)}
+function place(b,x,y){const w=b.offsetWidth/2,h=b.offsetHeight/2;b.style.left=Math.max(w,Math.min(field.clientWidth-w,x))+'px';b.style.top=Math.max(h,Math.min(field.clientHeight-h,y))+'px'}
+function add(key,x,y){const b=tile(key),n=field.querySelectorAll('button').length;field.append(b);place(b,x??(55+(n%3)*(field.clientWidth-110)/2),y??(55+(Math.floor(n/3)%2)*112));el('empty').style.display='none';b.onclick=()=>{if(selected&&selected!==b){mix(selected.dataset.key,b,selected);return}const previous=selected;deselect();if(previous!==b){selected=b;b.style.outline='3px solid #f5ae61';say('Choose another sandbox tile to mix.')}};return b}
+function deselect(){if(selected)selected.style.outline='';selected=null}
+function say(msg){el('status').textContent=msg}
+function update(){el('count').textContent=found.size+' / '+recipes.length;el('meter').max=recipes.length;el('meter').value=found.size}
+function mix(key,target,source){deselect();const recipe=batchRecipe([key,target.dataset.key]);if(!recipe){say('No discovery with this pair. Try another combination.');return}craft(recipe,source?[target,source]:[target])}
+function craft(recipe,tiles){
+ const product=recipe.at(-1),x=tiles[0].offsetLeft,y=tiles[0].offsetTop;
+ tiles.forEach(t=>t.remove());add(product,x,y);
+ const isNew=!found.has(product);
+ if(isNew){found.add(product);shelf(product,'discoveries');update();updateAchievements()}
+ const message=found.size===recipes.length?'Workshop complete! You discovered all '+recipes.length+' items.':'Made '+product.toLowerCase()+'!';
+ say(message+(isNew?' Achievement unlocked — '+achievementNames[product]+'!':''));
+}
+field.ondragover=e=>e.preventDefault();field.ondrop=e=>{e.preventDefault();if(!drag)return;const target=e.target.closest('button'),source=drag.parentNode===field?drag:null;if(target&&target!==drag){mix(drag.dataset.key,target,source);return}const rect=field.getBoundingClientRect(),x=e.clientX-rect.left,y=e.clientY-rect.top;if(source)place(source,x,y);else add(drag.dataset.key,x,y)};
+el('hint').onclick=()=>{const r=recipes.find(r=>!found.has(r.at(-1)));say(r?'Try '+r.slice(0,-1).join(' + ')+(r.length>3?' using Select and Mix.':'.'):'You found every item!')};
+el('restart').onclick=()=>el('confirmReset').showModal();el('cancel').onclick=()=>el('confirmReset').close();el('reset').onclick=()=>{deselect();field.querySelectorAll('button').forEach(b=>b.remove());found.clear();el('discoveries').replaceChildren();el('empty').style.display='';el('confirmReset').close();start()};
+function start(){update();say('Mix water and fire to make steam.')}
+['Water','Fire','Earth','Wind'].forEach(k=>shelf(k,'elements'));start();
+const trash=document.createElement('button');
+trash.type='button';
+trash.innerHTML='<span aria-hidden="true">🗑</span> Trash';
+trash.title='Drop a sandbox tile here, or select a tile and press Trash';
+const actions=document.createElement('div');
+actions.style.cssText='display:flex;flex-wrap:wrap;gap:8px;align-items:center';
+el('hint').before(actions);
+actions.append(trash,el('hint'));
+function discard(b){
+ if(!b || b.parentNode!==field){say('Select a sandbox tile to remove.');return}
+ const name=materials[b.dataset.key][0];
+ if(selected===b)deselect();
+ b.remove();
+ if(!field.querySelector('.tile'))el('empty').style.display='';
+ say('Removed '+name+' from the sandbox.');
+}
+trash.onclick=()=>discard(selected);
+trash.ondragover=e=>{
+ if(drag && drag.parentNode===field){
+  e.preventDefault();
+  e.dataTransfer.dropEffect='move';
+  trash.style.background='#f1cfc3';
+ }
+};
+trash.ondragleave=()=>trash.style.background='';
+trash.ondrop=e=>{
+ e.preventDefault();
+ trash.style.background='';
+ discard(drag);
+ drag=null;
+};
+document.addEventListener('dragend',()=>trash.style.background='');
+const selectButton=document.createElement('button');
+selectButton.textContent='Select';
+selectButton.setAttribute('aria-pressed','false');
+actions.prepend(selectButton);
+let selecting=false;
+const batch=new Set();
+const mixButton=document.createElement('button');
+mixButton.hidden=true;
+actions.insertBefore(mixButton,trash);
+function refreshBatch(){
+ mixButton.textContent='Mix ('+batch.size+')';
+ mixButton.disabled=batch.size<2;
+}
+function clearBatch(){
+ for(const tile of batch)tile.style.outline='';
+ batch.clear();
+ refreshBatch();
+}
+function setSelecting(active){
+ clearBatch();
+ selecting=active;
+ mixButton.hidden=!active;
+ selectButton.setAttribute('aria-pressed',String(active));
+ selectButton.style.background=active?'#214947':'';
+ selectButton.style.color=active?'white':'';
+}
+selectButton.onclick=()=>{
+ deselect();
+ setSelecting(!selecting);
+ say(selecting?'Choose sandbox tiles, then press Mix. Tap a selected tile to undo.':'Mixing mode. Choose two tiles to mix.');
+};
+field.addEventListener('click',e=>{
+ const target=e.target.closest('.tile');
+ if(!selecting || !target)return;
+ e.stopImmediatePropagation();
+ if(batch.delete(target))target.style.outline='';
+ else{batch.add(target);target.style.outline='3px solid #f5ae61'}
+ refreshBatch();
+ say(batch.size+' selected. Choose Mix to combine, or select one tile for Trash.');
+},true);
+function batchRecipe(keys){
+ const signature=keys.slice().sort().join('|');
+ return recipes.find(r=>r.slice(0,-1).sort().join('|')===signature);
+}
+mixButton.onclick=()=>{
+ const tiles=Array.from(batch),recipe=batchRecipe(tiles.map(t=>t.dataset.key));
+ if(!recipe){say('No recipe for this selection. Tap tiles to adjust it.');return}
+ clearBatch();
+ craft(recipe,tiles);
+};
+trash.addEventListener('click',e=>{
+ if(!selecting)return;
+ e.stopImmediatePropagation();
+ if(batch.size!==1){say('Select exactly one tile to remove.');return}
+ const [tile]=batch;clearBatch();discard(tile);
+},true);
+field.addEventListener('dragstart',()=>{if(selecting)setSelecting(false)},true);
+field.addEventListener('drop',()=>{if(selecting)setSelecting(false)},true);
+el('reset').addEventListener('click',()=>setSelecting(false));
+document.querySelector('footer').style.flexWrap='wrap';
+const achievementNames={
+ Steam:'Boiling Point',Lava:'Molten Core',Smoke:'Smoke Signal',Plant:'First Sprout',
+ Wave:'Making Waves',Dust:'Dust Devil',Tree:'Taking Root',Dandelion:'Make a Wish',
+ Engine:'Full Steam Ahead',Planet:'World Builder',Lake:'Still Waters',Ocean:'Open Seas',
+ Windmill:'Turning Sails',Energy:'Power Up',Dam:'Hold the Flow',Clay:'Hands in the Mud',
+ Sand:'Grain by Grain',Brick:'First Brick',Glass:'Clear as Glass',Wall:'Brick by Brick',
+ Bowl:'At the Potter’s Wheel',Lantern:'Light the Way',Wine:'Dandelion Vintage',
+ Flour:'Freshly Milled',Perfume:'Signature Scent',Poison:'Skull and Crossbones',
+ Fog:'Low Visibility',Venus:'Morning Star',Mud:'Muddy Boots',Adam:'First Footsteps',Man:'Humankind',
+ Romeo:'Star-Crossed',Stone:'Solid Ground',Obsidian:'Volcanic Glass',
+ Blade:'Cutting Edge',Knife:'A Cut Above'
+};
+const achievementButton=document.createElement('button');
+const headerActions=document.createElement('div');
+headerActions.style.cssText='display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end';
+el('restart').before(headerActions);
+headerActions.append(achievementButton,el('restart'));
+const achievementDialog=document.createElement('dialog');
+achievementDialog.setAttribute('aria-labelledby','achievementTitle');
+achievementDialog.style.cssText='width:min(92vw,510px);max-width:510px;max-height:80vh';
+achievementDialog.innerHTML='<div class="row"><h2 id="achievementTitle">Achievements</h2><button type="button" autofocus>Close</button></div><p></p><ul></ul>';
+document.body.append(achievementDialog);
+const achievementList=achievementDialog.querySelector('ul');
+achievementList.style.cssText='display:grid;gap:7px;list-style:none;padding:0;margin:0';
+achievementDialog.querySelector('button').onclick=()=>achievementDialog.close();
+achievementButton.onclick=()=>achievementDialog.showModal();
+function updateAchievements(){
+ achievementButton.textContent='🏆 '+found.size+' / '+recipes.length;
+ achievementButton.setAttribute('aria-label','Achievements, '+found.size+' of '+recipes.length+' unlocked');
+ achievementButton.title='View achievements';
+ achievementDialog.querySelector('p').textContent=found.size+' of '+recipes.length+' achievements unlocked';
+ achievementList.replaceChildren();
+ for(const recipe of recipes){
+  const item=recipe.at(-1),earned=found.has(item),entry=document.createElement('li');
+  entry.style.cssText='border-radius:8px;padding:9px 12px;background:'+(earned?materials[item][2]:'#eef0eb');
+  entry.textContent=earned?materials[item][1]+' '+achievementNames[item]+' · Discovered '+item:'🔒 Undiscovered';
+  achievementList.append(entry);
+ }
+}
+el('reset').addEventListener('click',updateAchievements);
+updateAchievements();
+</script></body></html>
