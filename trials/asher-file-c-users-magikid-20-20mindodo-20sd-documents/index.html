@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Blockbound: Before Nightfall</title>
+  <style>
+    :root { --ink:#24313a; --cream:#fff8e8; --sky:#aee5ef; --green:#8fc66d; --panel:#fffdf6; --orange:#e88945; --red:#d95555; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; display:grid; place-items:center; background:#25343b; color:var(--ink); font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif; }
+    .game-shell { width:min(1000px, 100%); min-height:100vh; background:var(--cream); padding:18px; }
+    header { display:flex; justify-content:space-between; align-items:flex-end; gap:16px; margin-bottom:12px; }
+    h1 { font-size:clamp(1.45rem,3vw,2.2rem); margin:0; letter-spacing:-.04em; }
+    .subtitle { margin:4px 0 0; color:#68777b; font-size:.88rem; }
+    .level-badge { background:#21373f; color:#fff4d4; padding:10px 14px; border-radius:12px; font-weight:800; text-align:right; white-space:nowrap; }
+    .hud { display:grid; grid-template-columns:1.15fr 1fr 1.2fr; gap:10px; margin-bottom:12px; }
+    .card { background:var(--panel); border:2px solid #e7d8b7; border-radius:14px; padding:10px 13px; box-shadow:0 3px 0 #d7c49f; }
+    .card-label { display:block; font-size:.68rem; font-weight:800; text-transform:uppercase; letter-spacing:.08em; color:#718084; margin-bottom:4px; }
+    .timer { font-variant-numeric:tabular-nums; font-size:1.65rem; line-height:1; font-weight:900; }
+    .timer.warn { color:var(--red); animation:pulse 1s infinite alternate; }
+    @keyframes pulse { to { opacity:.55; } }
+    .meter { height:10px; background:#ece3cf; border-radius:99px; overflow:hidden; margin-top:7px; }
+    .meter > div { height:100%; width:100%; background:var(--orange); border-radius:inherit; transition:width .25s linear; }
+    .resources { display:flex; gap:12px; font-size:.9rem; font-weight:800; flex-wrap:wrap; }
+    .resource { display:flex; align-items:center; gap:5px; }
+    .swatch { width:13px; height:13px; border-radius:4px; display:inline-block; border:1px solid #536060; }
+    .wood { background:#9e6138; } .stone { background:#7c8588; } .sand { background:#e9c875; }
+    .main { position:relative; }
+    canvas { display:block; width:100%; height:auto; border:3px solid #21373f; border-radius:16px; background:var(--sky); image-rendering:auto; cursor:crosshair; }
+    .message { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:min(400px,88%); text-align:center; background:rgba(255,253,246,.96); border:3px solid #21373f; border-radius:18px; padding:24px; box-shadow:0 8px 0 rgba(33,55,63,.22); z-index:3; }
+    .message[hidden] { display:none; }
+    .message h2 { margin:0 0 8px; font-size:1.8rem; }
+    .message p { margin:0 0 16px; color:#667477; line-height:1.45; }
+    button { border:0; border-radius:10px; padding:11px 15px; font:inherit; font-weight:900; color:#fff; background:#d9773f; cursor:pointer; box-shadow:0 3px 0 #a94f2b; transition:transform .08s, filter .15s; }
+    button:hover { filter:brightness(1.08); } button:active { transform:translateY(2px); box-shadow:0 1px 0 #a94f2b; }
+    button:disabled { opacity:.42; cursor:not-allowed; filter:grayscale(1); }
+    .controls { display:grid; grid-template-columns:1fr 1.25fr; gap:12px; margin-top:12px; }
+    .control-card { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    .keys { display:flex; flex-direction:column; align-items:center; gap:3px; }
+    .key-row { display:flex; gap:3px; }
+    kbd { min-width:31px; text-align:center; padding:6px 7px; border-radius:7px; background:#edf0e6; border:1px solid #c9d0c0; box-shadow:0 2px 0 #b0b8a8; font-weight:900; font-size:.8rem; }
+    .hint { color:#667477; font-size:.82rem; line-height:1.4; }
+    .build-btn { width:100%; background:#4a9d68; box-shadow:0 3px 0 #317049; }
+    .build-btn:active { box-shadow:0 1px 0 #317049; }
+    .requirements { font-size:.77rem; color:#667477; margin-top:5px; text-align:center; }
+    .tip { margin-top:10px; color:#677579; text-align:center; font-size:.78rem; }
+    @media (max-width:650px) { .game-shell{padding:10px;} header{align-items:flex-start;} .hud{grid-template-columns:1fr 1fr;} .hud .card:last-child{grid-column:1/-1;} .controls{grid-template-columns:1fr;} .level-badge{font-size:.8rem;} }
+  </style>
+</head>
+<body>
+  <main class="game-shell">
+    <header>
+      <div><h1>Blockbound: Before Nightfall</h1><p class="subtitle">Gather, craft, and build a safe little home before the mobs arrive.</p></div>
+      <div class="level-badge" id="levelLabel">LEVEL 1 · MEADOW</div>
+    </header>
+    <section class="hud" aria-label="Game status">
+      <div class="card"><span class="card-label">Sunset countdown</span><span class="timer" id="timer">1:00</span><div class="meter"><div id="timerBar"></div></div></div>
+      <div class="card"><span class="card-label">Backpack</span><div class="resources"><span class="resource"><i class="swatch wood"></i><span id="woodCount">0</span> wood</span><span class="resource"><i class="swatch stone"></i><span id="stoneCount">0</span> stone</span><span class="resource"><i class="swatch sand"></i><span id="sandCount">0</span> sand</span></div></div>
+      <div class="card"><span class="card-label">Challenge</span><span id="objective">Collect 6 wood + 10 stone + 4 sand, then build.</span></div>
+    </section>
+    <div class="main">
+      <canvas id="world" width="900" height="540" aria-label="Top-down game world"></canvas>
+      <div class="message" id="message"><h2>Ready, builder?</h2><p>Use the arrow keys to explore. Walk into trees, boulders, and sand patches to collect them with your pickaxe. Build before the sun goes down.</p><button id="startBtn">Start adventure</button></div>
+    </div>
+    <section class="controls">
+      <div class="card control-card"><div><strong>Move</strong><div class="hint">Walk over the meadow with the arrow keys. Touch a resource to collect it.</div></div><div class="keys"><div class="key-row"><kbd>↑</kbd></div><div class="key-row"><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd></div></div></div>
+      <div class="card"><button class="build-btn" id="buildBtn" disabled>🏠 Build the house</button><div class="requirements" id="requirements">Requires: 6 wood · 10 stone · 4 sand</div></div>
+    </section>
+    <p class="tip">Tip: walk over resources to collect them automatically. Keep moving and watch the sunset countdown!</p>
+  </main>
+  <script>
+    const canvas = document.querySelector('#world'), ctx = canvas.getContext('2d');
+    const timerEl = document.querySelector('#timer'), timerBar = document.querySelector('#timerBar');
+    const msg = document.querySelector('#message'), startBtn = document.querySelector('#startBtn'), buildBtn = document.querySelector('#buildBtn');
+    const woodEl = document.querySelector('#woodCount'), stoneEl = document.querySelector('#stoneCount'), sandEl = document.querySelector('#sandCount');
+    const objectiveEl = document.querySelector('#objective'), levelLabel = document.querySelector('#levelLabel'), requirementsEl = document.querySelector('#requirements');
+    const levels = [
+      {name:'MEADOW', time:60, req:{wood:6, stone:10, sand:4}},
+      {name:'PINE RIDGE', time:45, req:{wood:9, stone:14, sand:6}},
+      {name:'RED CANYON', time:30, req:{wood:12, stone:18, sand:8}}
+    ];
+    let levelIndex=0, level, running=false, ended=false, built=false, night=false, seconds=60, lastTick=0, raf, nightTimer;
+    const player={x:450,y:310,r:15,speed:3.3,dir:0};
+    const keys={};
+    let inventory={wood:0,stone:0,sand:0};
+    let resources=[];
+    const colors={wood:'#a5683c',stone:'#7e898c',sand:'#e4c576'};
+    const names={wood:'tree',stone:'boulder',sand:'sand patch'};
+    function rand(min,max){ return Math.random()*(max-min)+min; }
+    function makeResources(){
+      resources=[];
+      const add=(type,count)=>{ for(let i=0;i<count;i++){ let x,y; do {x=rand(45,855);y=rand(65,495);} while(Math.hypot(x-player.x,y-player.y)<100 || resources.some(r=>Math.hypot(x-r.x,y-r.y)<65)); resources.push({type,x,y,r: type==='wood'?24:type==='stone'?22:20,hits:0,max:type==='wood'?3:type==='stone'?4:2}); } };
+      add('wood',8); add('stone',11); add('sand',7);
+    }
+    function resetLevel(){ level=levels[levelIndex]; inventory={wood:0,stone:0,sand:0}; seconds=level.time; player.x=450;player.y=310; built=false; ended=false; makeResources(); updateUI(); draw(); }
+    function updateUI(){
+      woodEl.textContent=inventory.wood; stoneEl.textContent=inventory.stone; sandEl.textContent=inventory.sand;
+      levelLabel.textContent=`LEVEL ${levelIndex+1} · ${level.name}`;
+      objectiveEl.textContent=`Collect ${level.req.wood} wood + ${level.req.stone} stone + ${level.req.sand} sand, then build.`;
+      requirementsEl.textContent=`Requires: ${level.req.wood} wood · ${level.req.stone} stone · ${level.req.sand} sand`;
+      const ready=Object.keys(level.req).every(k=>inventory[k]>=level.req[k]); buildBtn.disabled=!running||!ready||built;
+      const totalSeconds=Math.max(0,Math.ceil(seconds));
+      timerEl.textContent=`${Math.floor(totalSeconds/60)}:${String(totalSeconds%60).padStart(2,'0')}`;
+      timerEl.classList.toggle('warn',seconds<=10); timerBar.style.width=`${Math.max(0,seconds/level.time*100)}%`;
+    }
+    function showMessage(title,text,button,fn){ msg.hidden=false; msg.querySelector('h2').textContent=title; msg.querySelector('p').textContent=text; startBtn.textContent=button; startBtn.onclick=fn; }
+    function startGame(){ if(ended || !running){ cancelAnimationFrame(raf); clearTimeout(nightTimer); running=true; ended=false; night=false; msg.hidden=true; resetLevel(); lastTick=performance.now(); raf=requestAnimationFrame(loop); } }
+    function lose(){ running=false; ended=true; night=true; draw(); updateUI(); nightTimer=setTimeout(()=>{ night=false; draw(); showMessage('Night has fallen!','The zombies, skeletons, and spiders found you before the house was finished. Try a faster route through the meadow.','Try again',()=>{resetLevel();startGame();}); },2200); }
+    function win(){ built=true; draw(); if(levelIndex<levels.length-1){ running=false; showMessage('House secured!','Nice work. The torch is lit and you made it through the night. A tougher frontier awaits.','Next level',()=>{levelIndex++; resetLevel(); startGame();}); } else {running=false; showMessage('You survived the frontier!','Three houses, three sunsets, and not a single mob got you. You are the village builder now.','Play again',()=>{levelIndex=0;resetLevel();startGame();});} updateUI(); }
+    function build(){ if(buildBtn.disabled)return; built=true; win(); }
+    function collectResource(r){ inventory[r.type]++; r.hits=0; do {r.x=rand(40,860);r.y=rand(70,490);} while(Math.hypot(r.x-player.x,r.y-player.y)<90); updateUI(); }
+    function collectNearby(){ if(!running || built)return; resources.forEach(r=>{ if(Math.hypot(player.x-r.x,player.y-r.y)<r.r+player.r+5) collectResource(r); }); }
+    addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){keys[e.key]=true;e.preventDefault();} });
+    addEventListener('keyup',e=>{keys[e.key]=false;}); startBtn.onclick=startGame; buildBtn.onclick=build; resetLevel();
+    function move(){ if(keys.ArrowUp)player.y-=player.speed;if(keys.ArrowDown)player.y+=player.speed;if(keys.ArrowLeft)player.x-=player.speed;if(keys.ArrowRight)player.x+=player.speed; player.x=Math.max(25,Math.min(875,player.x));player.y=Math.max(45,Math.min(515,player.y)); collectNearby(); }
+    function loop(now){ if(!running)return; const dt=(now-lastTick)/1000;lastTick=now;seconds-=dt;move();if(seconds<=0){seconds=0;updateUI();lose();return;}updateUI();draw();raf=requestAnimationFrame(loop); }
+    function draw(){
+      ctx.clearRect(0,0,900,540); ctx.fillStyle='#9bd16f';ctx.fillRect(0,0,900,540);
+      ctx.fillStyle='rgba(255,255,255,.17)'; for(let x=0;x<900;x+=80)for(let y=0;y<540;y+=75)ctx.fillRect(x+((y/75)%2)*20,y,2,2);
+      ctx.strokeStyle='rgba(67,113,63,.28)';ctx.lineWidth=2;ctx.beginPath();ctx.arc(450,310,45,0,Math.PI*2);ctx.stroke();
+      resources.forEach(r=>drawResource(r));
+      if(built) drawHouse(); drawPlayer(); if(night) drawNight();
+    }
+    function drawResource(r){ const near=Math.hypot(player.x-r.x,player.y-r.y)<105; ctx.save();ctx.translate(r.x,r.y); if(r.type==='wood'){ctx.fillStyle='#765035';ctx.fillRect(-7,5,14,22);ctx.fillStyle='#3d8b50';ctx.beginPath();ctx.arc(-10,-4,17,0,7);ctx.arc(10,-5,18,0,7);ctx.arc(0,-17,20,0,7);ctx.fill();ctx.fillStyle='#62ad5d';ctx.beginPath();ctx.arc(-3,-20,10,0,7);ctx.fill();} else if(r.type==='stone'){ctx.fillStyle='#717c80';ctx.beginPath();ctx.moveTo(-22,12);ctx.lineTo(-16,-13);ctx.lineTo(4,-22);ctx.lineTo(23,-7);ctx.lineTo(17,14);ctx.lineTo(-4,22);ctx.closePath();ctx.fill();ctx.fillStyle='#aab1ad';ctx.fillRect(-9,-8,10,4);ctx.fillRect(6,3,8,4);} else {ctx.fillStyle='#e2bd67';ctx.beginPath();ctx.ellipse(0,3,22,13,0,0,7);ctx.fill();ctx.fillStyle='#f1d78d';ctx.fillRect(-11,-5,4,3);ctx.fillRect(5,2,4,3);} if(near){ctx.strokeStyle='#fff8df';ctx.lineWidth=2;ctx.setLineDash([4,4]);ctx.beginPath();ctx.arc(0,0,r.r+8,0,7);ctx.stroke();} if(r.hits>0){ctx.fillStyle='#fff8df';ctx.fillRect(-20,-34,40,4);ctx.fillStyle='#d9773f';ctx.fillRect(-20,-34,40*(r.hits/r.max),4);}ctx.restore(); }
+    function drawPlayer(){ctx.save();ctx.translate(player.x,player.y);ctx.fillStyle='rgba(30,62,54,.2)';ctx.beginPath();ctx.ellipse(0,18,17,7,0,0,7);ctx.fill();ctx.fillStyle='#e0a35e';ctx.beginPath();ctx.arc(0,-7,10,0,7);ctx.fill();ctx.fillStyle='#4b8d62';ctx.fillRect(-12,3,24,20);ctx.fillStyle='#d9e1ce';ctx.fillRect(-8,7,16,10);ctx.fillStyle='#45382d';ctx.fillRect(-13,-17,26,6);ctx.fillStyle='#202b2c';ctx.fillRect(-6,-8,3,3);ctx.fillRect(4,-8,3,3);ctx.strokeStyle='#72502d';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(12,3);ctx.lineTo(27,-12);ctx.stroke();ctx.restore(); }
+    function drawHouse(){ctx.save();ctx.translate(690,390);ctx.fillStyle='rgba(40,66,54,.2)';ctx.fillRect(-62,35,124,10);ctx.fillStyle='#c9894e';ctx.fillRect(-55,-5,110,43);ctx.fillStyle='#a9503e';ctx.beginPath();ctx.moveTo(-70,-5);ctx.lineTo(0,-55);ctx.lineTo(70,-5);ctx.closePath();ctx.fill();ctx.fillStyle='#6a4330';ctx.fillRect(-13,10,26,28);ctx.fillStyle='#f4ce77';ctx.fillRect(27,7,15,14);ctx.strokeStyle='#fff0b2';ctx.lineWidth=3;ctx.strokeRect(27,7,15,14);ctx.fillStyle='#ffda71';ctx.globalAlpha=.25;ctx.beginPath();ctx.arc(0,0,95,0,7);ctx.fill();ctx.restore();}
+    function drawNight(){
+      ctx.save(); ctx.fillStyle='rgba(15,25,55,.74)'; ctx.fillRect(0,0,900,540);
+      ctx.fillStyle='#fff1ad'; ctx.beginPath(); ctx.arc(760,78,28,0,7); ctx.fill(); ctx.fillStyle='rgba(255,255,255,.7)';
+      [[100,70,2],[180,125,3],[330,65,2],[535,105,2],[850,155,2],[625,45,2]].forEach(([x,y,r])=>{ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();});
+      const mobs=[{x:170,y:270,color:'#6da36f',type:'zombie'},{x:355,y:170,color:'#d8d8c9',type:'skeleton'},{x:560,y:330,color:'#934e55',type:'spider'}];
+      mobs.forEach(m=>{ctx.save();ctx.translate(m.x,m.y);ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(0,19,25,7,0,0,7);ctx.fill(); if(m.type==='spider'){ctx.strokeStyle='#4c2734';ctx.lineWidth=5;for(let i=-1;i<=1;i+=2){ctx.beginPath();ctx.moveTo(i*9,3);ctx.lineTo(i*28,-13);ctx.moveTo(i*9,9);ctx.lineTo(i*30,17);ctx.stroke();}ctx.fillStyle=m.color;ctx.beginPath();ctx.ellipse(0,5,20,13,0,0,7);ctx.fill();}else{ctx.fillStyle=m.color;ctx.fillRect(-14,-8,28,28);ctx.fillStyle='#1d2830';ctx.fillRect(-11,-22,22,14);ctx.fillStyle='#e45d55';ctx.fillRect(-8,-18,4,4);ctx.fillRect(4,-18,4,4);ctx.fillStyle=m.type==='zombie'?'#42634a':'#77776d';ctx.fillRect(-10,20,7,15);ctx.fillRect(3,20,7,15);}ctx.restore();});
+      ctx.fillStyle='#fff5c4';ctx.font='900 20px system-ui';ctx.textAlign='center';ctx.fillText('NIGHTFALL',450,45);ctx.restore();
+    }
+  </script>
+</body>
+</html>
